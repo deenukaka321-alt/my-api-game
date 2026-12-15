@@ -4,29 +4,52 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
+# ताश के पत्तों के नाम (1 से 13 तक)
+CARDS = {
+    1: "Ace (Ekka)", 2: "2", 3: "3", 4: "4", 5: "5",
+    6: "6", 7: "7", 8: "8", 9: "9", 10: "10",
+    11: "Jack (Gulam)", 12: "Queen (Begum)", 13: "King (Badshah)"
+}
+
 @app.route('/')
 def home():
     return jsonify({
-        "message": "API Game Taiyaar Hai!",
-        "how_to_play": "Khelne ke liye URL ke aage /guess?number=5 likhein (1 se 10 ke beech)"
+        "game": "Dragon Tiger API Game",
+        "how_to_play": "URL ke aage /play?choice=dragon ya /play?choice=tiger ya /play?choice=tie likhein"
     })
 
-@app.route('/guess')
-def guess_number():
-    user_guess = request.args.get('number', type=int)
-    secret_number = random.randint(1, 10)
+@app.route('/play')
+def play_dragon_tiger():
+    user_choice = request.args.get('choice', '').lower()
     
-    if user_guess is None:
-        return jsonify({"error": "Kripya 1 se 10 ke beech koi number dein. Jaise: /guess?number=7"})
+    if user_choice not in ['dragon', 'tiger', 'tie']:
+        return jsonify({
+            "error": "Sahi option chunein: dragon, tiger, ya tie. Jaise: /play?choice=dragon"
+        })
     
-    if user_guess == secret_number:
-        result = "Jeet Gaye! Sahi number tha."
+    # Dragon aur Tiger ke liye random patte (1 se 13)
+    dragon_val = random.randint(1, 13)
+    tiger_val = random.randint(1, 13)
+    
+    # Winner तय करना
+    if dragon_val > tiger_val:
+        winner = "dragon"
+    elif tiger_val > dragon_val:
+        winner = "tiger"
     else:
-        result = "Haar Gaye! Dobara try karein."
+        winner = "tie"
+        
+    # चेक करें कि यूजर जीता या हारा
+    if user_choice == winner:
+        result = "Jeet Gaye!"
+    else:
+        result = "Haar Gaye!"
         
     return jsonify({
-        "aapka_number": user_guess,
-        "computer_ka_number": secret_number,
+        "aapki_choice": user_choice.upper(),
+        "dragon_card": CARDS[dragon_val],
+        "tiger_card": CARDS[tiger_val],
+        "winner": winner.upper(),
         "result": result
     })
 
